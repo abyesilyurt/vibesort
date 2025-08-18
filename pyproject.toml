@@ -1,7 +1,7 @@
 [project]
 name = "vibesort"
 version = "0.1.0"
-description = "Sorting library that uses GPT to sort arrays"
+description = "Sorting library that uses LLM to sort arrays"
 readme = "README.md"
 authors = [
     { name = "Aziz Berkay Yesilyurt", email = "abyesilyurt@gmail.com" }
@@ -9,8 +9,10 @@ authors = [
 requires-python = ">=3.10"
 dependencies = [
     "openai>=1.95.1",
+    "google-generativeai>=0.8.0",
     "pydantic>=2.11.7",
     "typing-extensions>=4.14.1",
+    "python-dotenv>=1.0.0",
 ]
 
 [build-system]
