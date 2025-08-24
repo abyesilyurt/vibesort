@@ -64,8 +64,8 @@ def structured_output_local(content: str,
     model: str = "gpt-oss:20b"
 ) -> T:
     #Heartbreakingly ollama doesn't yet support formats other than JSON and it dreams up a new format for this JSON every time.
-    #So just dig through the JSON looking for anything that might be an array.
-    #Technically it might fail at this so just loop until it coughs up an array.
+    #So just dig through the JSON looking for the array.
+    #I haven't seen this take more than 1 iteration in testing.
     while True:
         try:
             content  = ollama.chat(
