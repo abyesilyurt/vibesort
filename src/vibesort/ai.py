@@ -3,6 +3,9 @@ from typing_extensions import Literal
 import openai
 from pydantic import BaseModel
 from typing import TypeVar
+import ollama
+import re
+import ast
 
 
 class VibesortResponse(BaseModel):
@@ -13,12 +16,19 @@ class VibesortRequest(BaseModel):
     array: list[int]
     order: Literal["asc", "desc"] = "asc"
 
+Provider = Literal["openAI","ollama"]
 
-def vibesort(array: list[int]) -> VibesortResponse:
-    return structured_output(
-        content=VibesortRequest(array=array).model_dump_json(),
-        response_format=VibesortResponse,
-    ).sorted_array
+
+def vibesort(array: list[int], mode:Provider = 'openAI') -> VibesortResponse:
+    if mode is 'openAI':
+        return structured_output(
+            content=VibesortRequest(array=array).model_dump_json(),
+            response_format=VibesortResponse,
+        ).sorted_array
+    if mode is 'ollama':
+        return structured_output_local(
+            content=VibesortRequest(array=array).model_dump_json(),
+        )
 
 
 T = TypeVar("T", bound=BaseModel)
@@ -49,3 +59,21 @@ def structured_output(
     )
     response_model = response.choices[0].message.parsed
     return response_model
+
+def structured_output_local(content: str,
+    model: str = "gpt-oss:20b"
+) -> T:
+    #Heartbreakingly ollama doesn't yet support formats other than JSON and it dreams up a new format for this JSON every time.
+    #So just dig through the JSON looking for anything that might be an array.
+    #Technically it might fail at this so just loop until it coughs up an array.
+    while True:
+        try:
+            content  = ollama.chat(
+            model=model,
+            messages=[{"role": "user", "content": content}],
+            stream=False).message.content
+            array_as_string = re.search(r'\[.*?\]', content).group(0)       
+            array_as_fmt = ast.literal_eval(array_as_string)
+            return array_as_fmt
+        except:
+            continue
